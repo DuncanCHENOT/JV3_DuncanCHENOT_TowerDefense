@@ -39,7 +39,7 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    private void TakeDamage(int amount)
+    public void TakeDamage(int amount)
     {
         if (bIsDead) return;
         health -= amount;
