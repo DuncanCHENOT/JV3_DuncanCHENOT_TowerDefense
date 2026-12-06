@@ -3,36 +3,28 @@ using UnityEngine;
 
 public class Turret : MonoBehaviour
 {
-    [Header("Shop")]
-    [SerializeField] private string turretName = "Turret";
-    [SerializeField] private int cost = 50;
-
-    [Header("Shot")] 
-    [SerializeField] private float range = 5f;
-    [SerializeField] private float fireRate = 2f;
-    [SerializeField] private int damage = 2;
-    [SerializeField] private GameObject projectilePrefab;
-    
     [Header("Rotation")]
     [SerializeField] private Transform head;
     [SerializeField] private float turnSpeed = 8f;
     [SerializeField] private float angleOffset = 0f;
     
+    private TurretData data;
     private Enemy target;
     private float fireCountdown = 0f;
-    
-    public string GetName()
+
+    public void Init(TurretData newData)
     {
-        return turretName;
-    }
-    
-    public int GetCost()
-    {
-        return cost;
+        data = newData;
     }
 
+    public int GetCost()
+    {
+        return data.GetCost();
+    }
     private void Update()
     {
+        if (data == null)  return;
+        
         FindTarget();
 
         if (target == null) return;
@@ -43,7 +35,7 @@ public class Turret : MonoBehaviour
         if (fireCountdown <= 0f)
         {
             Shoot();
-            fireCountdown = 1f / fireRate;
+            fireCountdown = 1f / data.GetFireRate();
         }
     }
 
@@ -51,15 +43,22 @@ public class Turret : MonoBehaviour
     {
         target = null;
         
-        Collider[] colliders = Physics.OverlapSphere(transform.position, range);
+        Collider[] colliders = Physics.OverlapSphere(transform.position, data.GetRange());
 
         foreach (var col in colliders)
         {
             Enemy enemy = col.GetComponent<Enemy>();
             if (enemy != null)
             {
-                target = enemy;
-                return;
+                // on verifie qu'on a déjà enregistré un ennemi et que l'ennemi qu'on vient de récupérer est plus avancé que celui enregistré
+                if (target == null)
+                {
+                    target = enemy;
+                }
+                else if (enemy.GetWalkedDistance() > target.GetWalkedDistance())
+                {
+                    target = enemy;
+                }
             }
         }
     }
@@ -75,9 +74,9 @@ public class Turret : MonoBehaviour
 
     private void Shoot()
     {
-        if (projectilePrefab == null)
+        if (data.GetProjectilePrefab() == null)
         {
-            target.TakeDamage(damage);
+            target.TakeDamage(data.GetDamage());
             return;
         }
         
@@ -87,14 +86,16 @@ public class Turret : MonoBehaviour
             start = head.position;
         }
         
-        GameObject bullet = Instantiate(projectilePrefab, start, Quaternion.identity);
+        GameObject bullet = Instantiate(data.GetProjectilePrefab(), start, Quaternion.identity);
         Projectile projectile = bullet.GetComponent<Projectile>();
-        projectile.Init(target, damage);
+        projectile.Init(target, data.GetDamage());
     }
 
     private void OnDrawGizmosSelected()
     {
+        
+        if (data == null) return;
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, range);
+        Gizmos.DrawWireSphere(transform.position, data.GetRange());
     }
 }

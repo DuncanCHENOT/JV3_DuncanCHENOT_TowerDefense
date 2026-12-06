@@ -3,17 +3,25 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    [Header("Economy")]
-    [SerializeField] private int money = 150;
+    [SerializeField] private UIManager uiManager;
+    [SerializeField] private LevelData level;
     
-    [Header("Lives")]
-    [SerializeField] private int lives = 20;
+    private int money;
+    private int lives;
     
     private bool bIsGameOver = false;
 
     private void Awake()
     {
         Time.timeScale = 1f;
+
+        money = level.GetStartMoney();
+        lives = level.GetStartLives();
+    }
+
+    public LevelData GetLevel()
+    {
+        return level;
     }
     
     public int GetMoney()
@@ -66,7 +74,7 @@ public class GameManager : MonoBehaviour
         bIsGameOver = true;
         Time.timeScale = 0f;
         
-        Debug.Log("Game Over. Win : " + win);
+        uiManager.ShowEndScreen(win);
     }
 
     public void ToggleSpeed()

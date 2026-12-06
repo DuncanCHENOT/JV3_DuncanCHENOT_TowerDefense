@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffdd4b04acfe07246905292f10ef67b1, type: 3}
+  m_Name: SO_Level_01
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelName: Niveau 1
+  startMoney: 150
+  startLives: 20
+  firstCountdown: 5
+  timeBetweenWaves: 10
+  waves:
+  - {fileID: 11400000, guid: b4726026c20da7b4c9af3ea191ef050a, type: 2}
+  - {fileID: 11400000, guid: 746122463f61b554f9e93bef41a42607, type: 2}
+  - {fileID: 11400000, guid: 0a9d167b9e5bbd145bff4b4719e29f10, type: 2}
+  - {fileID: 11400000, guid: d661e6d2117b23941baea74ccf52700b, type: 2}
+  - {fileID: 11400000, guid: ae749f3cdc53def408ae17014a26d3f8, type: 2}
+  - {fileID: 11400000, guid: ce0748247b54d1944bbf53d580fc7416, type: 2}
+  - {fileID: 11400000, guid: 09fb9eb41934ff24c9443703fcdbf427, type: 2}

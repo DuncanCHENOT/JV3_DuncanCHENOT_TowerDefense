@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class TurretSupport : MonoBehaviour
 {
+    [SerializeField] private GameManager gameManager;
     [SerializeField] private Color hoverColor = Color.yellow;
     [SerializeField] private Color occupiedColor = Color.red;
 
@@ -37,9 +38,18 @@ public class TurretSupport : MonoBehaviour
         rend.material.color = baseColor;
     }
     
-    public void BuildTurret(GameObject turretPrefab)
+    public void BuildTurret(TurretData data)
     {
         Vector3 position = transform.position + Vector3.up * (transform.localScale.y / 2f);
-        turret = Instantiate(turretPrefab, position, Quaternion.identity);
+        turret = Instantiate(data.GetPrefab(), position, Quaternion.identity);
+        
+        turret.GetComponent<Turret>().Init(data);
+    }
+
+    public void SellTurret()
+    {
+        gameManager.AddMoney(Mathf.CeilToInt(turret.GetComponent<Turret>().GetCost() * 0.7f));
+        Destroy(turret);
+        turret = null;
     }
 }

@@ -3,10 +3,8 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    [SerializeField] private float speed = 3f;
-    [SerializeField] private int health = 10;
-    [SerializeField] private int reward = 10;
-    [SerializeField] private int damage = 1;
+    private EnemyData data;
+    private int health;
     
     private GameManager gameManager;
     private WaveManager waveManager;
@@ -14,20 +12,32 @@ public class Enemy : MonoBehaviour
     
     private int waypointIndex = 0;
     private bool bIsDead = false;
+    private float walkedDistance = 0f;
     
-    public void Init(GameManager newGameManager, WaveManager newWaveManager, Waypoints newWaypoints)
+    public void Init(GameManager newGameManager, WaveManager newWaveManager, Waypoints newWaypoints, EnemyData newData)
     {
         gameManager = newGameManager;
         waveManager = newWaveManager;
         waypoints = newWaypoints;
+        
+        data = newData;
+        health = data.GetMaxHealth();
+    }
+
+    // Un getter pour que la tourelle récupère la ditance parcourue par l'ennemi
+    public float GetWalkedDistance()
+    {
+        return walkedDistance;
     }
 
     private void Update()
     {
         Transform target = waypoints.GetPoint(waypointIndex);
         
-        transform.position = Vector3.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, target.position, data.GetSpeed() * Time.deltaTime);
         transform.LookAt(target.position);
+        // on ajoute la distance parcourue en temps réel pour que la tourelle puisse choisir l'ennemi le plus avancé
+        walkedDistance += data.GetSpeed() * Time.deltaTime;
 
         if (Vector3.Distance(transform.position, target.position) < 0.05f)
         {
@@ -52,7 +62,7 @@ public class Enemy : MonoBehaviour
     private void Die()
     {
         bIsDead = true;
-        gameManager.AddMoney(reward);
+        gameManager.AddMoney(data.GetReward());
         waveManager.EnemyRemoved();
         Destroy(gameObject);
     }
@@ -60,7 +70,7 @@ public class Enemy : MonoBehaviour
     private void ReachEnd()
     {
         bIsDead = true;
-        gameManager.LoseLife(damage);
+        gameManager.LoseLife(data.GetDamage());
         waveManager.EnemyRemoved();
         Destroy(gameObject);
     }
